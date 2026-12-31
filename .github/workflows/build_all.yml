@@ -31,14 +31,14 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Build all 9 custom NeoForge 1.21.1 mods
+      - name: Build all 10 custom NeoForge 1.21.1 mods
         working-directory: mods
         run: |
           gradle build --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
           ls -lh build_out/*.jar
           COUNT=$(ls -1 build_out/*.jar | wc -l)
           echo "Built $COUNT jars"
-          test "$COUNT" -eq 9
+          test "$COUNT" -eq 10
 
       - name: Upload 9 NeoForge mod JARs
         uses: actions/upload-artifact@v4
