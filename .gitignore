@@ -1,0 +1,9 @@
+.venv/
+assets_studio/
+build_out/
+mods/.gradle/
+mods/*/build/
+mods/build_out/
+updater/target/
+*.log
+*.tar.gz
