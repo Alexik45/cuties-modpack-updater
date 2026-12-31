@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p mods
           tar -xzf mods_src.tar.gz -C mods
+          if [ -f mods_patch.tar.gz ]; then tar -xzf mods_patch.tar.gz -C mods; fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
