@@ -72,7 +72,7 @@ jobs:
 
   build_updater_linux:
     name: Build Portable Rust Updater (Linux x64)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - name: Unpack Rust updater source
