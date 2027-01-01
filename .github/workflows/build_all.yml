@@ -1,4 +1,4 @@
-name: Build Cuties 9-Mod Suite & Portable Rust Updater
+name: Build Cuties Companion & Portable Rust Updater
 
 on:
   push:
@@ -9,17 +9,20 @@ permissions:
   contents: write
 
 jobs:
-  build_mods:
-    name: Build 9 NeoForge 1.21.1 Mods
+  build_companion:
+    name: Build Cuties Companion (NeoForge 1.21.1)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack 9-mod sources & 3D/audio assets
+      - name: Unpack companion source & reuse 52 custom sounds
         run: |
-          mkdir -p mods
-          tar -xzf mods_src.tar.gz -C mods
-          if [ -f mods_patch.tar.gz ]; then tar -xzf mods_patch.tar.gz -C mods; fi
+          mkdir -p companion tmp_mods
+          tar -xzf companion_src.tar.gz -C companion
+          tar -xzf mods_src.tar.gz -C tmp_mods
+          mkdir -p companion/src/main/resources/assets/cuties_companion/sounds
+          cp tmp_mods/cuties_lib/src/main/resources/assets/cuties_lib/sounds/*.ogg companion/src/main/resources/assets/cuties_companion/sounds/
+          ls -1 companion/src/main/resources/assets/cuties_companion/sounds/*.ogg | wc -l
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -32,20 +35,17 @@ jobs:
         with:
           gradle-version: 8.10.2
 
-      - name: Build all 10 custom NeoForge 1.21.1 mods
-        working-directory: mods
+      - name: Build cuties_companion-3.0.0.jar
+        working-directory: companion
         run: |
-          gradle build --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
-          ls -lh build_out/*.jar
-          COUNT=$(ls -1 build_out/*.jar | wc -l)
-          echo "Built $COUNT jars"
-          test "$COUNT" -eq 10
+          gradle build --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m"
+          ls -lh build/libs/*.jar
 
-      - name: Upload 9 NeoForge mod JARs
+      - name: Upload Cuties Companion JAR
         uses: actions/upload-artifact@v4
         with:
-          name: cuties-neoforge-mods
-          path: mods/build_out/*.jar
+          name: cuties-companion-mod
+          path: companion/build/libs/cuties_companion-*.jar
           if-no-files-found: error
 
   build_updater_windows:
